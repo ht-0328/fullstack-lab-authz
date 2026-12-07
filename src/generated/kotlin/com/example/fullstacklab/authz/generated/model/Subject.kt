@@ -16,10 +16,10 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 認可を判定される主体。BFF が検証済み JWT から組み立てる
- * @param id IdP の sub
+ * 認可を判定される主体（操作をしようとしている利用者）。fullstack-lab では、BFF が検証済みの JWT から組み立てる
+ * @param id 利用者の ID。fullstack-lab では、BFF が JWT の sub を渡す
  * @param userType 
- * @param roles 社員のロール（Okta のグループ名）。一般利用者は空
+ * @param roles 社員のロール（社員に付ける権限の名前）の一覧で、社員の判定だけに使う。fullstack-lab では、ロールの名前は IdP のグループ名と同じ
  */
 data class Subject(
 

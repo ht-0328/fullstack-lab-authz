@@ -27,20 +27,21 @@ package com.example.fullstacklab.authzclient.models
 import com.fasterxml.jackson.annotation.JsonProperty
 
 /**
- * 
+ * 認可の判定のレスポンス。許可するかどうかと、その理由を返す
  *
- * @param allowed 
- * @param reason 判定理由（ログと学習用。利用者には見せない）
+ * @param allowed 許可するかどうか。true は許可、false は拒否
+ * @param reason 判定の理由を表す文字列で、開発者が判定を追うために使う。fullstack-lab では、BFF は利用者の画面に出さない
  */
 
 
 data class DecisionResponse (
 
+    /* 許可するかどうか。true は許可、false は拒否 */
     @param:JsonProperty("allowed")
     @get:JsonProperty("allowed")
     val allowed: kotlin.Boolean,
 
-    /* 判定理由（ログと学習用。利用者には見せない） */
+    /* 判定の理由を表す文字列で、開発者が判定を追うために使う。fullstack-lab では、BFF は利用者の画面に出さない */
     @param:JsonProperty("reason")
     @get:JsonProperty("reason")
     val reason: kotlin.String

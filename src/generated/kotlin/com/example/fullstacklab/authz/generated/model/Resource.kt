@@ -14,8 +14,8 @@ import jakarta.validation.Valid
 
 /**
  * 操作対象。ownerId が null のときは「特定の所有者に限らない（全件）」を意味する
- * @param type 
- * @param ownerId 
+ * @param type 対象の種類（task、account など）。判定には使わない
+ * @param ownerId 対象の所有者の ID。一般利用者の判定で subject.id と比較し、社員の判定には使わない
  */
 data class Resource(
 
