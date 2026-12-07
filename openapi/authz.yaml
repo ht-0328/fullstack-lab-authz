@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
   title: fullstack-lab Authorization API
-  version: 1.0.0
+  version: 1.0.1
   description: |
     認可 API（PDP: Policy Decision Point）。「この主体は、この操作を、この対象に対してしてよいか」を判定する。
-    BFF からのみ呼ばれる内部サービス。判定ルールは認可 API 側の設定で管理する。
+    判定ルールは認可 API 側の設定で管理する。fullstack-lab では、BFF が呼ぶ。
 servers:
   - url: http://authz:8080
     description: Docker Compose 内
@@ -16,15 +16,20 @@ paths:
     post:
       tags: [decisions]
       operationId: decide
-      summary: 認可判定
+      summary: 認可の判定
+      description: |
+        主体、操作、対象を受け取り、その操作を許可するかどうかと理由を返す。
+        社員はロールで、一般利用者は対象の所有者かどうかで判定する。
+        呼び出し元の認証は行わず、渡された主体をそのまま使う。
       requestBody:
+        description: 判定に使う主体、操作、対象
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/DecisionRequest' }
       responses:
         '200':
-          description: 判定結果（拒否も 200 で返し、allowed で表す）
+          description: 判定できた。拒否のときも 200 を返し、allowed を false にする
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DecisionResponse' }
@@ -33,35 +38,52 @@ components:
     UserType:
       type: string
       enum: [CUSTOMER, STAFF]
-      description: CUSTOMER = 一般利用者（マイページ）、STAFF = 社員
+      description: 利用者の種別。CUSTOMER = 一般利用者（マイページ）、STAFF = 社員
     Subject:
       type: object
-      description: 認可を判定される主体。BFF が検証済み JWT から組み立てる
+      description: 認可を判定される主体（操作をしようとしている利用者）。fullstack-lab では、BFF が検証済みの JWT から組み立てる
       required: [id, userType]
       properties:
-        id: { type: string, description: IdP の sub }
+        id:
+          type: string
+          description: 利用者の ID。fullstack-lab では、BFF が JWT の sub を渡す
         userType: { $ref: '#/components/schemas/UserType' }
         roles:
           type: array
           items: { type: string }
-          description: 社員のロール（Okta のグループ名）。一般利用者は空
+          description: 社員のロール（社員に付ける権限の名前）の一覧で、社員の判定だけに使う。fullstack-lab では、ロールの名前は IdP のグループ名と同じ
     Resource:
       type: object
       description: 操作対象。ownerId が null のときは「特定の所有者に限らない（全件）」を意味する
       required: [type]
       properties:
-        type: { type: string, example: task }
-        ownerId: { type: string, nullable: true }
+        type:
+          type: string
+          description: 対象の種類（task、account など）。判定には使わない
+          example: task
+        ownerId:
+          type: string
+          nullable: true
+          description: 対象の所有者の ID。一般利用者の判定で subject.id と比較し、社員の判定には使わない
     DecisionRequest:
       type: object
+      description: 認可の判定のリクエスト。主体、操作、対象を渡す
       required: [subject, action, resource]
       properties:
         subject: { $ref: '#/components/schemas/Subject' }
-        action: { type: string, description: '「対象:操作」の形式', example: 'task:read' }
+        action:
+          type: string
+          description: '操作の名前（「対象:操作」の形式）。認可 API の設定に無い操作は拒否する'
+          example: 'task:read'
         resource: { $ref: '#/components/schemas/Resource' }
     DecisionResponse:
       type: object
+      description: 認可の判定のレスポンス。許可するかどうかと、その理由を返す
       required: [allowed, reason]
       properties:
-        allowed: { type: boolean }
-        reason: { type: string, description: 判定理由（ログと学習用。利用者には見せない） }
+        allowed:
+          type: boolean
+          description: 許可するかどうか。true は許可、false は拒否
+        reason:
+          type: string
+          description: 判定の理由を表す文字列で、開発者が判定を追うために使う。fullstack-lab では、BFF は利用者の画面に出さない

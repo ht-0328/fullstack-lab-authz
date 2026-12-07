@@ -15,9 +15,9 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 
+ * 認可の判定のリクエスト。主体、操作、対象を渡す
  * @param subject 
- * @param action 「対象:操作」の形式
+ * @param action 操作の名前（「対象:操作」の形式）。認可 API の設定に無い操作は拒否する
  * @param resource 
  */
 data class DecisionRequest(

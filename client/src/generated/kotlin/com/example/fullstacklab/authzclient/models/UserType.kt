@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonValue
 import kotlin.jvm.JvmStatic
 
 /**
- * CUSTOMER = 一般利用者（マイページ）、STAFF = 社員
+ * 利用者の種別。CUSTOMER = 一般利用者（マイページ）、STAFF = 社員
  *
  * Values: CUSTOMER,STAFF
  */
