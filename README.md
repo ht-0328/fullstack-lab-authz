@@ -19,7 +19,7 @@
 
 ## エンドポイント
 
-リクエストと応答の項目は、[openapi/authz.yaml](openapi/authz.yaml) にあります。
+リクエストとレスポンスの項目は、[openapi/authz.yaml](openapi/authz.yaml) にあります。
 
 | 機能 | メソッドとパス | 説明 |
 |---|---|---|
@@ -59,13 +59,13 @@ authz/
 
 ## OpenAPI の仕様と生成コード
 
-- [openapi/authz.yaml](openapi/authz.yaml) は、リクエストと応答の形を書いた OpenAPI の仕様です。
+- [openapi/authz.yaml](openapi/authz.yaml) は、リクエストとレスポンスの形式を書いた OpenAPI の仕様です。
 - fullstack-lab では、この仕様を「契約」とも呼びます。
 - 仕様から、次の 2 つのコードを生成します。
 
 | 生成物 | 出力先 | 説明 |
 |---|---|---|
-| サーバー側のコード | `src/generated` | リクエストを受け取るクラスのインターフェースと、リクエストと応答のクラス。[DecisionController](src/main/kotlin/com/example/fullstacklab/authz/DecisionController.kt) が、このインターフェースを実装する |
+| サーバー側のコード | `src/generated` | リクエストを受け取るクラスのインターフェースと、リクエストとレスポンスのクラス。[DecisionController](src/main/kotlin/com/example/fullstacklab/authz/DecisionController.kt) が、このインターフェースを実装する |
 | `authz-client` | `client/src/generated` | この API を呼ぶためのライブラリ（API クライアント） |
 
 - 生成したコードは git に入れます。手では直しません。
@@ -128,7 +128,7 @@ implementation("com.example.fullstacklab:authz-client:<バージョン>")
 | 種類 | コマンド | 確認内容 |
 |---|---|---|
 | 単体テスト | `docker build --target test .` | 生成したコードが仕様と一致すること。判定の規則（[PolicyTest](src/test/kotlin/com/example/fullstacklab/authz/PolicyTest.kt)） |
-| API テスト | `docker compose -f compose.test.yaml build && docker compose -f compose.test.yaml run --rm karate` | 起動した API が、仕様どおりの応答を返すこと（[decisions.feature](karate/features/decisions.feature)） |
+| API テスト | `docker compose -f compose.test.yaml build && docker compose -f compose.test.yaml run --rm karate` | 起動した API が、仕様どおりのレスポンスを返すこと（[decisions.feature](karate/features/decisions.feature)） |
 
 - **API テストのツール**: Karate（HTTP の API をテストするツール）です。
 - **API テストの構成**: [compose.test.yaml](compose.test.yaml) が、この API だけを起動します。他のリポジトリは要りません。
